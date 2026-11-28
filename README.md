@@ -1,4 +1,4 @@
-# ai-life-grid
+# LifeGrid
 
 Личная система целей по сетке Otani 9×9: бот в Telegram и мини-приложение. Репозиторий — память агента. Своего сервера нет.
 
@@ -12,7 +12,7 @@
 - **M (milestone)** — результат со сроком и следующим шагом не больше чем на час;
 - **P (principle)** — правило поведения в форме «если …, то …».
 
-Как выглядит готовая сетка — в [`grid.example.md`](grid.example.md). Как выглядит приложение — [демо](https://danilpapa.github.io/ai-life-grid/app/#demo).
+Как выглядит готовая сетка — в [`grid.example.md`](grid.example.md). Как выглядит приложение — [демо](https://danilpapa.github.io/LifeGrid/app/#demo).
 
 ## Как это работает
 
@@ -87,7 +87,7 @@ app/
 ## Обновления шаблона
 
 ```bash
-git remote add template https://github.com/danilpapa/ai-life-grid.git
+git remote add template https://github.com/danilpapa/LifeGrid.git
 git fetch template
 git merge template/main --allow-unrelated-histories   # флаг нужен только в первый раз
 ```
