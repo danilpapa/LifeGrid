@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Сетка целей</title>
+<script>window.__HASH__ = location.hash;</script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root {
+  --bg: var(--tg-theme-secondary-bg-color, #f2f2f7);
+  --card: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #ffffff));
+  --text: var(--tg-theme-text-color, #0b0b0f);
+  --hint: var(--tg-theme-hint-color, #8e8e93);
+  --head: var(--tg-theme-section-header-text-color, #6d6d72);
+  --accent: var(--tg-theme-button-color, #2481cc);
+  --on-accent: var(--tg-theme-button-text-color, #ffffff);
+  --link: var(--tg-theme-link-color, #2481cc);
+  --sep: var(--tg-theme-section-separator-color, rgba(60, 60, 67, .14));
+  --miss: var(--tg-theme-destructive-text-color, #e5484d);
+  --ok: #2fa45a;
+  --min: #e8a23a;
+  --none: #a1a1aa;
+  --t-H: var(--accent);
+  --t-M: #8b6cf0;
+  --t-P: #16a394;
+  --track: rgba(0, 0, 0, .06);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .08);
+  color-scheme: light;
+}
+:root[data-scheme="dark"] {
+  --bg: var(--tg-theme-secondary-bg-color, #000000);
+  --card: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #1c1c1e));
+  --text: var(--tg-theme-text-color, #f2f2f7);
+  --hint: var(--tg-theme-hint-color, #8e8e93);
+  --head: var(--tg-theme-section-header-text-color, #8d8d93);
+  --sep: var(--tg-theme-section-separator-color, rgba(84, 84, 88, .55));
+  --ok: #3cbf6c;
+  --min: #f0b04f;
+  --none: #6b6b73;
+  --t-M: #a48bff;
+  --t-P: #2bc1b0;
+  --track: rgba(255, 255, 255, .08);
+  --shadow: none;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+a { color: var(--link); text-decoration: none; }
+#app { max-width: 560px; margin: 0 auto; padding: 0 16px calc(28px + env(safe-area-inset-bottom)); }
+
+/* header & tabs */
+.top { padding: 18px 2px 4px; }
+.eyebrow { font-size: 12px; color: var(--hint); text-transform: uppercase; letter-spacing: .04em; }
+.goal { font-size: 19px; font-weight: 650; line-height: 1.25; margin: 4px 0 0; text-wrap: balance; }
+.tabs { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 12px 0 6px; }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--track); border-radius: 10px; padding: 2px; }
+.seg button { text-align: center; font-size: 13px; font-weight: 600; padding: 7px 0; border-radius: 8px; color: var(--hint); }
+.seg button.on { background: var(--card); color: var(--text); box-shadow: var(--shadow); }
+
+/* blocks */
+.sh { font-size: 13px; color: var(--head); text-transform: uppercase; letter-spacing: .03em; margin: 22px 4px 7px; display: flex; justify-content: space-between; align-items: baseline; }
+.sh small { text-transform: none; letter-spacing: 0; }
+.card { background: var(--card); border-radius: 14px; padding: 14px 16px; margin: 0 0 10px; }
+.muted { color: var(--hint); }
+.small { font-size: 13px; }
+.pre { white-space: pre-line; }
+.empty-state { text-align: center; padding: 48px 12px; color: var(--hint); }
+.empty-state b { display: block; color: var(--text); font-size: 17px; margin-bottom: 6px; }
+
+/* task cards */
+.task { display: grid; grid-template-columns: 28px 1fr; column-gap: 10px; }
+.num { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.task-text { font-size: 16px; font-weight: 600; line-height: 1.3; padding-top: 3px; }
+.task-body { grid-column: 2; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--track); color: var(--hint); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--dot, var(--hint)); }
+.t-H { --dot: var(--t-H); } .t-M { --dot: var(--t-M); } .t-P { --dot: var(--t-P); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 10px 0 0; font-size: 14px; }
+.kv dt { color: var(--hint); }
+.kv dd { margin: 0; }
+.was { font-size: 13px; color: var(--hint); margin-top: 8px; }
+
+/* bars */
+.bar { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; display: flex; }
+.bar span { display: block; height: 100%; }
+.b-done { background: var(--ok); } .b-quiet { background: var(--ok); opacity: .55; }
+.b-min { background: var(--min); } .b-miss { background: var(--miss); } .b-none { background: var(--none); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--hint); margin-top: 10px; }
+.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.freq { margin-top: 10px; font-size: 13px; color: var(--hint); display: grid; grid-template-columns: 1fr 88px; gap: 10px; align-items: center; }
+
+/* tiles */
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+.tile { background: var(--card); border-radius: 14px; padding: 12px; }
+.tile b { display: block; font-size: 24px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile span { font-size: 12px; color: var(--hint); }
+.periods { display: flex; gap: 6px; }
+.periods button { font-size: 13px; padding: 3px 10px; border-radius: 999px; color: var(--hint); }
+.periods button.on { background: var(--accent); color: var(--on-accent); }
+
+/* heatmap */
+.heat { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
+.hc { display: block; aspect-ratio: 1; border-radius: 4px; background: var(--track); position: relative; }
+.hc.on::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--ok); opacity: var(--o, 1); }
+.hc.zero { background: var(--miss); opacity: .5; }
+.hc.none { background: var(--none); opacity: .4; }
+.hc.future { background: transparent; }
+.hc.today { outline: 1.5px solid var(--text); outline-offset: 1px; }
+
+/* rows */
+.rows .row { display: grid; grid-template-columns: 24px 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid var(--sep); align-items: start; }
+.rows .row:first-child { border-top: 0; padding-top: 2px; }
+.rows .row:last-child { padding-bottom: 2px; }
+button.row { width: 100%; }
+.st { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; margin-top: 1px; }
+.s-done { background: var(--ok); } .s-done.q { background: transparent; color: var(--ok); box-shadow: inset 0 0 0 1.5px var(--ok); }
+.s-min { background: var(--min); } .s-miss { background: var(--miss); } .s-none { background: var(--none); }
+.row-meta { font-size: 13px; color: var(--hint); margin-top: 2px; }
+.note { font-size: 14px; color: var(--hint); font-style: italic; padding-top: 8px; border-top: 1px solid var(--sep); margin-top: 6px; }
+.dir-row { display: grid; grid-template-columns: 1fr 70px; gap: 4px 12px; padding: 8px 0; border-top: 1px solid var(--sep); font-size: 14px; }
+.dir-row:first-child { border-top: 0; padding-top: 0; }
+.dir-row .bar { align-self: center; }
+.dir-row .row-meta { grid-column: 1 / -1; margin-top: -2px; }
+.warn { color: var(--miss); }
+.more { display: block; width: 100%; text-align: center; color: var(--link); padding: 10px; font-size: 15px; }
+
+/* mandala */
+.mandala { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.block { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.cell { position: relative; aspect-ratio: 1; border-radius: 6px; background: var(--track); display: grid; place-items: center; text-align: center; font-size: 10px; font-weight: 600; color: var(--text); overflow: hidden; line-height: 1.05; }
+.cell > * { position: relative; }
+.cell.act::before { content: ""; position: absolute; inset: 0; background: var(--ok); opacity: var(--a, 0); }
+.cell.act::after { content: ""; position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--dot); }
+.cell.dir { background: var(--accent); color: var(--on-accent); align-content: center; gap: 1px; padding: 2px; }
+.cell.dir b { font-size: 14px; }
+.cell.dir small { font-size: 7.5px; font-weight: 500; opacity: .9; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.block:not(.center) .cell.dir { box-shadow: inset 0 0 0 2px var(--card); }
+.cell.goal { background: var(--text); color: var(--bg); font-size: 11px; }
+.cell.empty { background: transparent; }
+.dirlist h3 { font-size: 15px; margin: 0 0 6px; }
+
+/* sheet */
+.scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .35); opacity: 0; transition: opacity .2s; z-index: 20; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-height: 82vh; overflow: auto; background: var(--card); border-radius: 16px 16px 0 0; padding: 8px 18px calc(20px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .25s ease; max-width: 560px; margin: 0 auto; }
+.sheet.open { transform: none; }
+.scrim.open { opacity: 1; }
+.grab { width: 36px; height: 5px; border-radius: 3px; background: var(--track); margin: 0 auto 12px; }
+.sheet h2 { font-size: 18px; line-height: 1.3; margin: 6px 0 0; }
+.sheet .rows { margin-top: 6px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" hidden></div>
+<script>
+(function () {
+  'use strict';
+
+  const tg = window.Telegram && window.Telegram.WebApp;
+  const inTelegram = !!(tg && tg.platform && tg.platform !== 'unknown');
+  const $app = document.getElementById('app');
+  const $sheet = document.getElementById('sheet');
+  const $scrim = document.getElementById('scrim');
+
+  // ---------- theme ----------
+  const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+  function applyScheme() {
+    const dark = inTelegram ? tg.colorScheme === 'dark' : darkQuery.matches;
+    document.documentElement.dataset.scheme = dark ? 'dark' : 'light';
+  }
+  applyScheme();
+  if (inTelegram) {
+    tg.ready();
+    tg.expand();
+    tg.onEvent('themeChanged', applyScheme);
+    try { tg.setHeaderColor('secondary_bg_color'); tg.setBackgroundColor('secondary_bg_color'); } catch (e) {}
+  } else {
+    darkQuery.addEventListener('change', applyScheme);
+  }
+  const haptic = () => { try { tg.HapticFeedback.selectionChanged(); } catch (e) {} };
+
+  // ---------- utils ----------
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  };
+  const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const daysBetween = (a, b) => Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5);
+  const localToday = () => new Date().toLocaleDateString('sv-SE');
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const dayFmt = new Intl.DateTimeFormat('ru-RU', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const fmtDay = (iso) => cap(dayFmt.format(new Date(iso + 'T00:00:00Z')));
+  const monthFmt = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const fmtMonth = (ym) => /^\d{4}-\d{2}$/.test(ym) ? monthFmt.format(new Date(ym + '-01T00:00:00Z')).replace(/\s*г\.?$/, '') : ym;
+  const plural = (n, one, few, many) => {
+    const m10 = n % 10, m100 = n % 100;
+    return n + ' ' + (m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? few : many);
+  };
+
+  const TYPE = { H: 'Привычка', M: 'Результат', P: 'Принцип' };
+  const ST = { done: '✓', min: '½', miss: '✗', none: '·' };
+  const ST_LABEL = { done: 'сделано', min: 'минимум', miss: 'пропуск', none: 'без ответа' };
+  const CATS = ['внешнее', 'задача', 'я'];
+
+  // ---------- data ----------
+  async function loadData() {
+    const hash = (window.__HASH__ || location.hash || '').replace(/^#/, '');
+    if (hash === 'demo' || hash.startsWith('demo&')) {
+      const r = await fetch('demo.json', { cache: 'no-store' });
+      if (!r.ok) throw new Error('demo.json не найден');
+      return r.json();
+    }
+    const d = new URLSearchParams(hash).get('d');
+    if (!d) return null;
+    if (d[0] !== 'z') throw new Error('неизвестный формат данных');
+    const b64 = d.slice(1).replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return JSON.parse(await new Response(stream).text());
+  }
+
+  let D = null;
+  const IDX = {};
+  const ui = { tab: store.get('tab') || 'today', period: Number(store.get('period')) || 30, logShown: 14 };
+
+  function index() {
+    for (const dir of D.grid.dirs) for (const a of dir.actions) IDX[a.id] = Object.assign({ dir }, a);
+  }
+  const textOf = (i) => (IDX[i.id] ? IDX[i.id].text : i.x || i.id);
+  const isDone = (i) => i.s === 'done' || i.s === 'min';
+
+  function periodDays(n) {
+    if (!n) return D.days;
+    const from = addDays(D.gen, -(n - 1));
+    return D.days.filter((d) => d.d >= from && d.d <= D.gen);
+  }
+  function count(items) {
+    const c = { done: 0, quiet: 0, min: 0, miss: 0, none: 0, total: 0, cats: { 'внешнее': 0, 'задача': 0, 'я': 0 } };
+    for (const i of items) {
+      c.total++;
+      if (i.s === 'done' && i.q) c.quiet++;
+      else c[i.s]++;
+      if (i.s === 'miss' && i.c) c.cats[i.c]++;
+    }
+    c.ok = c.done + c.quiet + c.min;
+    c.answered = c.total - c.none;
+    c.rate = c.answered ? Math.round((c.ok / c.answered) * 100) : null;
+    return c;
+  }
+  const itemsOf = (days) => days.flatMap((d) => d.i);
+  function streak() {
+    let n = 0;
+    for (let k = D.days.length - 1; k >= 0; k--) {
+      const d = D.days[k];
+      if (!d.i.length) continue;
+      if (d.i.some((i) => !isDone(i))) break;
+      n++;
+    }
+    return n;
+  }
+  function freqRange(a) {
+    const m = String(a.f['частота'] || '').match(/(\d+)(?:\s*[–-]\s*(\d+))?/);
+    return m ? { lo: Number(m[1]), hi: Number(m[2] || m[1]) } : null;
+  }
+  function doneLast7(id) {
+    return itemsOf(periodDays(7)).filter((i) => i.id === id && isDone(i)).length;
+  }
+
+  // ---------- pieces ----------
+  function chipsFor(a, extra) {
+    if (!a) return '';
+    return `<div class="chips">
+      <span class="chip t-${a.t}"><i></i>${TYPE[a.t]}</span>
+      <span class="chip">${a.dir.n} · ${esc(a.dir.title)}</span>
+      <span class="chip">${esc(a.id)}</span>${extra || ''}
+    </div>`;
+  }
+  function kv(a) {
+    const entries = Object.entries(a.f || {});
+    if (!entries.length) return '';
+    return `<dl class="kv">${entries.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(k === 'срок' ? fmtMonth(v) : v)}</dd>`).join('')}</dl>`;
+  }
+  function freqLine(a) {
+    const r = a && a.t === 'H' ? freqRange(a) : null;
+    if (!r) return '';
+    const n = doneLast7(a.id);
+    const pct = Math.min(100, Math.round((n / r.hi) * 100));
+    const range = r.lo === r.hi ? r.lo : `${r.lo}–${r.hi}`;
+    return `<div class="freq"><span>За 7 дней: <b style="color:var(--text)">${n}</b> из ${range}</span>
+      <div class="bar"><span class="b-done" style="width:${pct}%"></span></div></div>`;
+  }
+  function statusRow(i, date, dateAsTitle) {
+    const a = IDX[i.id];
+    const meta = [];
+    if (date && !dateAsTitle) meta.push(esc(fmtDay(date)));
+    if (i.s === 'done' && i.q) meta.push('молча');
+    if (i.s !== 'done') meta.push(ST_LABEL[i.s]);
+    if (i.c) meta.push(esc(i.c));
+    if (i.r) meta.push('«' + esc(i.r) + '»');
+    const tag = a ? `button class="row" data-action="${esc(i.id)}"` : 'div class="row"';
+    return `<${tag}><span class="st s-${i.s}${i.q ? ' q' : ''}">${ST[i.s]}</span>
+      <div><div>${esc(dateAsTitle ? fmtDay(date) : textOf(i))}</div>${meta.length ? `<div class="row-meta">${meta.join(' · ')}</div>` : ''}</div></${tag.split(' ')[0]}>`;
+  }
+  function stackBar(c) {
+    if (!c.total) return '';
+    const seg = (k, n) => (n ? `<span class="b-${k}" style="width:${(n / c.total) * 100}%"></span>` : '');
+    return `<div class="bar" style="height:10px">${seg('done', c.done)}${seg('quiet', c.quiet)}${seg('min', c.min)}${seg('miss', c.miss)}${seg('none', c.none)}</div>
+      <div class="legend">
+        <span><i class="b-done"></i>сделано ${c.done}</span>
+        <span><i class="b-quiet"></i>молча ${c.quiet}</span>
+        <span><i class="b-min"></i>минимум ${c.min}</span>
+        <span><i class="b-miss"></i>пропуск ${c.miss}</span>
+        ${c.none ? `<span><i class="b-none"></i>без ответа ${c.none}</span>` : ''}
+      </div>`;
+  }
+
+  // ---------- views ----------
+  function viewToday() {
+    let html = '';
+    const p = D.plan;
+    if (p && p.tasks && p.tasks.length) {
+      const t = localToday();
+      const when = p.date === t ? 'Сегодня' : p.date === addDays(t, 1) ? 'Завтра' : 'План';
+      html += `<div class="sh">${when}<small>${esc(fmtDay(p.date))}</small></div>`;
+      p.tasks.forEach((task, k) => {
+        const a = IDX[task.id];
+        const changed = a && task.text && task.text !== a.text;
+        html += `<div class="card task">
+          <span class="num">${k + 1}</span>
+          <div class="task-text">${esc(task.text || (a && a.text) || task.id)}</div>
+          <div class="task-body">
+            ${chipsFor(a)}
+            ${a ? kv(a) : ''}
+            ${changed ? `<div class="was">В сетке: ${esc(a.text)}</div>` : ''}
+            ${freqLine(a)}
+          </div>
+        </div>`;
+      });
+    } else {
+      html += `<div class="sh">План</div><div class="card muted">План появится после первого вечернего запуска.</div>`;
+    }
+
+    const last = D.days.length ? D.days[D.days.length - 1] : null;
+    if (last && last.i.length) {
+      const c = count(last.i);
+      html += `<div class="sh">${esc(fmtDay(last.d))}<small>${c.ok} из ${c.total}</small></div>
+        <div class="card rows">${last.i.map((i) => statusRow(i)).join('')}
+        ${(last.n || []).map((n) => `<div class="note">${esc(n)}</div>`).join('')}</div>`;
+    }
+
+    if (D.review && D.review.text) {
+      html += `<div class="sh">Разбор недели<small>${esc(fmtDay(D.review.date))}</small></div>
+        <div class="card"><div class="pre">${esc(D.review.text)}</div>
+        ${D.review.pr ? `<div style="margin-top:10px"><a href="${esc(D.review.pr)}" data-link>Предложения по сетке →</a></div>` : ''}</div>`;
+    }
+    return html;
+  }
+
+  function viewStats() {
+    const days = periodDays(ui.period);
+    const c = count(itemsOf(days));
+    const periods = [[7, '7 дн'], [30, '30 дн'], [90, '90 дн'], [0, 'всё']]
+      .map(([n, l]) => `<button data-period="${n}" class="${ui.period === n ? 'on' : ''}">${l}</button>`).join('');
+
+    let html = `<div class="sh">Выполнение<span class="periods">${periods}</span></div>
+      <div class="tiles">
+        <div class="tile"><b>${c.rate == null ? '—' : c.rate + '%'}</b><span>сделано</span></div>
+        <div class="tile"><b>${streak()}</b><span>дней без пропусков</span></div>
+        <div class="tile"><b>${c.miss}</b><span>${plural(c.miss, 'пропуск', 'пропуска', 'пропусков').replace(/^\d+ /, '')}</span></div>
+      </div>
+      <div class="card">${c.total ? stackBar(c) : '<span class="muted">За этот период данных нет.</span>'}</div>`;
+
+    html += `<div class="sh">12 недель</div><div class="card">${heatmap()}
+      <div class="legend"><span><i style="background:var(--miss);opacity:.5"></i>ничего</span>
+      <span><i style="background:var(--ok);opacity:.45"></i>часть</span>
+      <span><i style="background:var(--ok)"></i>всё</span></div></div>`;
+
+    if (c.miss) {
+      const max = Math.max(1, ...CATS.map((k) => c.cats[k]));
+      const recent = days.flatMap((d) => d.i.filter((i) => i.s === 'miss').map((i) => ({ d: d.d, i }))).slice(-5).reverse();
+      html += `<div class="sh">Причины пропусков</div><div class="card">
+        ${CATS.map((k) => `<div class="dir-row"><span>${k}</span><div class="bar"><span class="b-miss" style="width:${(c.cats[k] / max) * 100}%"></span></div>
+          <span class="row-meta">${plural(c.cats[k], 'раз', 'раза', 'раз')}</span></div>`).join('')}
+      </div>
+      <div class="card rows">${recent.map((x) => statusRow(x.i, x.d)).join('')}</div>`;
+    }
+
+    const dirs = D.grid.dirs.map((dir) => {
+      const prefix = dir.n + '.';
+      const n = itemsOf(days).filter((i) => i.id.startsWith(prefix) && isDone(i)).length;
+      let last = null;
+      for (const d of D.days) if (d.i.some((i) => i.id.startsWith(prefix) && isDone(i))) last = d.d;
+      return { dir, n, last };
+    });
+    const maxN = Math.max(1, ...dirs.map((x) => x.n));
+    html += `<div class="sh">Направления</div><div class="card">${dirs.map(({ dir, n, last }) => {
+      const ago = last ? daysBetween(last, D.gen) : null;
+      const when = ago == null ? 'ещё не было' : ago === 0 ? 'сегодня' : ago === 1 ? 'вчера' : plural(ago, 'день', 'дня', 'дней') + ' назад';
+      return `<button class="dir-row" data-dir="${dir.n}" style="width:100%">
+        <span>${dir.n}. ${esc(dir.title)}</span>
+        <div class="bar"><span class="b-done" style="width:${(n / maxN) * 100}%"></span></div>
+        <span class="row-meta ${ago == null || ago > 7 ? 'warn' : ''}">${n} · последний раз ${when}</span></button>`;
+    }).join('')}</div>`;
+
+    const habits = Object.values(IDX).filter((a) => a.t === 'H' && freqRange(a))
+      .map((a) => { const r = freqRange(a); const n = doneLast7(a.id); return { a, r, n, gap: r.lo - n }; })
+      .sort((x, y) => y.gap - x.gap);
+    if (habits.length) {
+      html += `<div class="sh">Привычки за 7 дней</div><div class="card">${habits.map(({ a, r, n }) => {
+        const range = r.lo === r.hi ? r.lo : `${r.lo}–${r.hi}`;
+        return `<button class="dir-row" data-action="${a.id}" style="width:100%">
+          <span>${esc(a.text)}</span>
+          <div class="bar"><span class="${n >= r.lo ? 'b-done' : 'b-min'}" style="width:${Math.min(100, (n / r.hi) * 100)}%"></span></div>
+          <span class="row-meta">${a.id} · ${n} из ${range}</span></button>`;
+      }).join('')}</div>`;
+    }
+    return html;
+  }
+
+  function heatmap() {
+    const byDay = {};
+    for (const d of D.days) byDay[d.d] = d;
+    const dow = (new Date(D.gen + 'T00:00:00Z').getUTCDay() + 6) % 7;
+    const start = addDays(D.gen, -dow - 7 * 11);
+    let cells = '';
+    for (let k = 0; k < 84; k++) {
+      const d = addDays(start, k);
+      if (d > D.gen) { cells += '<i class="hc future"></i>'; continue; }
+      const day = byDay[d];
+      let cls = 'hc' + (d === D.gen ? ' today' : '');
+      let style = '';
+      if (day && day.i.length) {
+        const c = count(day.i);
+        if (!c.answered) cls += ' none';
+        else if (!c.ok) cls += ' zero';
+        else { cls += ' on'; style = ` style="--o:${(0.3 + 0.7 * (c.ok / c.answered)).toFixed(2)}"`; }
+      }
+      cells += `<i class="${cls}"${style} title="${esc(fmtDay(d))}"></i>`;
+    }
+    return `<div class="heat">${cells}</div>`;
+  }
+
+  function activity30() {
+    const act = {};
+    for (const i of itemsOf(periodDays(30))) if (isDone(i)) act[i.id] = (act[i.id] || 0) + 1;
+    return act;
+  }
+
+  function viewGrid() {
+    const RING = [0, 1, 2, 3, 5, 6, 7, 8];
+    const act = activity30();
+    const alpha = (n) => (n === 0 ? 0 : n === 1 ? 0.3 : n <= 3 ? 0.55 : 0.85);
+    const dirCell = (dir) => `<button class="cell dir" data-dir="${dir.n}"><b>${dir.n}</b><small>${esc(dir.title.split(/\s+/)[0])}</small></button>`;
+    let blocks = '';
+    for (let b = 0; b < 9; b++) {
+      const cells = new Array(9).fill('<span class="cell empty"></span>');
+      if (b === 4) {
+        cells[4] = '<button class="cell goal" data-goal>Цель</button>';
+        D.grid.dirs.slice(0, 8).forEach((dir, k) => { cells[RING[k]] = dirCell(dir); });
+      } else {
+        const dir = D.grid.dirs[RING.indexOf(b)];
+        if (dir) {
+          cells[4] = dirCell(dir);
+          dir.actions.slice(0, 8).forEach((a, j) => {
+            cells[RING[j]] = `<button class="cell act t-${a.t}" data-action="${esc(a.id)}" style="--a:${alpha(act[a.id] || 0)}"><span>${esc(a.id)}</span></button>`;
+          });
+        }
+      }
+      blocks += `<div class="block${b === 4 ? ' center' : ''}">${cells.join('')}</div>`;
+    }
+
+    let html = `<div class="sh">Сетка 9×9<small>v${esc(D.grid.version || '1')}${D.grid.updated ? ' · ' + esc(D.grid.updated) : ''}</small></div>
+      <div class="card" style="padding:10px"><div class="mandala">${blocks}</div>
+      <div class="legend">
+        <span><i style="background:var(--t-H)"></i>привычка</span>
+        <span><i style="background:var(--t-M)"></i>результат</span>
+        <span><i style="background:var(--t-P)"></i>принцип</span>
+        <span><i style="background:var(--ok);opacity:.55"></i>активность за 30 дней</span>
+      </div></div>`;
+
+    html += `<div class="sh">Зачем</div><div class="card"><div class="pre">${esc(D.grid.why || '—')}</div></div>`;
+    if (D.grid.limits.length) {
+      html += `<div class="sh">Ограничения</div><div class="card rows">${D.grid.limits.map((l) => `<div class="row" style="grid-template-columns:1fr">${esc(l)}</div>`).join('')}</div>`;
+    }
+    html += D.grid.dirs.map((dir) => `<div class="sh">${dir.n}. ${esc(dir.title)}</div>
+      <div class="card rows">${dir.actions.map((a) => `<button class="row" data-action="${esc(a.id)}">
+        <span class="chip t-${a.t}" style="padding:0;background:none"><i></i></span>
+        <div><div>${esc(a.text)}</div><div class="row-meta">${esc(a.id)} · ${TYPE[a.t].toLowerCase()}${(act[a.id] || 0) ? ' · за 30 дней ' + act[a.id] : ''}</div></div>
+      </button>`).join('')}</div>`).join('');
+    return html;
+  }
+
+  function viewLog() {
+    const days = D.days.slice().reverse().filter((d) => d.i.length || (d.n && d.n.length));
+    if (!days.length) return '<div class="empty-state"><b>Журнал пуст</b>Записи появятся после первого вечернего запуска.</div>';
+    const shown = days.slice(0, ui.logShown);
+    let html = shown.map((d) => {
+      const c = count(d.i);
+      return `<div class="sh">${esc(fmtDay(d.d))}<small>${c.total ? c.ok + ' из ' + c.total : ''}</small></div>
+        <div class="card rows">${d.i.map((i) => statusRow(i)).join('')}
+        ${(d.n || []).map((n) => `<div class="note">${esc(n)}</div>`).join('')}</div>`;
+    }).join('');
+    if (days.length > shown.length) html += '<button class="more" data-more>Показать ещё</button>';
+    return html;
+  }
+
+  // ---------- sheet ----------
+  function openSheet(html) {
+    $sheet.innerHTML = '<div class="grab"></div>' + html;
+    $sheet.scrollTop = 0;
+    $sheet.hidden = false;
+    $scrim.hidden = false;
+    requestAnimationFrame(() => { $sheet.classList.add('open'); $scrim.classList.add('open'); });
+    if (inTelegram) { tg.BackButton.show(); }
+    haptic();
+  }
+  function closeSheet() {
+    $sheet.classList.remove('open');
+    $scrim.classList.remove('open');
+    setTimeout(() => { $sheet.hidden = true; $scrim.hidden = true; }, 250);
+    if (inTelegram) tg.BackButton.hide();
+  }
+  if (inTelegram) tg.BackButton.onClick(closeSheet);
+  $scrim.addEventListener('click', closeSheet);
+
+  function actionSheet(id) {
+    const a = IDX[id];
+    if (!a) return;
+    const hist = [];
+    for (const d of D.days) for (const i of d.i) if (i.id === id) hist.push({ d: d.d, i });
+    const c = count(hist.map((h) => h.i));
+    openSheet(`${chipsFor(a)}<h2>${esc(a.text)}</h2>${kv(a)}${freqLine(a)}
+      <div class="sh" style="margin-left:0;margin-right:0">История<small>${c.total ? `${c.ok} из ${c.total}` : 'ещё не было в плане'}</small></div>
+      ${c.total ? stackBar(c) : ''}
+      <div class="rows" style="margin-top:12px">${hist.slice(-12).reverse().map((h) => statusRow(h.i, h.d, true)).join('')}</div>`);
+  }
+  function dirSheet(n) {
+    const dir = D.grid.dirs.find((d) => d.n === Number(n));
+    if (!dir) return;
+    const act = activity30();
+    openSheet(`<div class="eyebrow">Направление ${dir.n}</div><h2>${esc(dir.title)}</h2>
+      <div class="rows" style="margin-top:12px">${dir.actions.map((a) => `<button class="row" data-action="${esc(a.id)}">
+        <span class="chip t-${a.t}" style="padding:0;background:none"><i></i></span>
+        <div><div>${esc(a.text)}</div><div class="row-meta">${esc(a.id)} · ${TYPE[a.t].toLowerCase()}${(act[a.id] || 0) ? ' · за 30 дней ' + act[a.id] : ''}</div></div>
+      </button>`).join('')}</div>`);
+  }
+  function goalSheet() {
+    openSheet(`<div class="eyebrow">Цель</div><h2>${esc(D.grid.goal)}</h2>
+      <div class="pre" style="margin-top:12px">${esc(D.grid.why)}</div>
+      ${D.grid.limits.length ? `<div class="sh" style="margin-left:0">Ограничения</div><div class="rows">${D.grid.limits.map((l) => `<div class="row" style="grid-template-columns:1fr">${esc(l)}</div>`).join('')}</div>` : ''}`);
+  }
+
+  // ---------- render ----------
+  const VIEWS = { today: viewToday, stats: viewStats, grid: viewGrid, log: viewLog };
+  const TABS = [['today', 'Сегодня'], ['stats', 'Статистика'], ['grid', 'Сетка'], ['log', 'Журнал']];
+
+  function render() {
+    if (!VIEWS[ui.tab]) ui.tab = 'today';
+    $app.innerHTML = `<header class="top"><div class="eyebrow">Цель на год</div><h1 class="goal">${esc(D.grid.goal)}</h1></header>
+      <nav class="tabs"><div class="seg">${TABS.map(([k, l]) => `<button data-tab="${k}" class="${ui.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div></nav>
+      ${D.lite ? '<div class="card small muted">Сокращённая версия: Telegram не принял полную ссылку, поэтому без минимумов, сроков и части журнала.</div>' : ''}
+      <main>${VIEWS[ui.tab]()}</main>`;
+  }
+
+  function onClick(e) {
+    const el = e.target.closest('[data-tab],[data-period],[data-action],[data-dir],[data-goal],[data-more],[data-link]');
+    if (!el) return;
+    if (el.dataset.link !== undefined) {
+      if (inTelegram) { e.preventDefault(); tg.openLink(el.href); }
+      return;
+    }
+    if (el.dataset.tab) { if (ui.tab !== el.dataset.tab) { ui.tab = el.dataset.tab; store.set('tab', ui.tab); haptic(); render(); window.scrollTo(0, 0); } return; }
+    if (el.dataset.period) { ui.period = Number(el.dataset.period); store.set('period', String(ui.period)); haptic(); render(); return; }
+    if (el.dataset.more !== undefined) { ui.logShown += 14; render(); return; }
+    if (el.dataset.action) { actionSheet(el.dataset.action); return; }
+    if (el.dataset.dir) { dirSheet(el.dataset.dir); return; }
+    if (el.dataset.goal !== undefined) { goalSheet(); }
+  }
+  $app.addEventListener('click', onClick);
+  $sheet.addEventListener('click', onClick);
+  window.addEventListener('hashchange', () => location.reload());
+
+  function showMessage(title, text) {
+    $app.innerHTML = `<div class="empty-state"><b>${esc(title)}</b>${text}</div>`;
+  }
+
+  loadData().then((data) => {
+    if (!data) {
+      showMessage('Нет данных', 'Открой приложение кнопкой «Сетка» в чате с ботом: данные приходят вместе со ссылкой.<br><br><a href="#demo">Посмотреть пример</a>');
+      return;
+    }
+    D = data;
+    index();
+    render();
+  }).catch((err) => {
+    showMessage('Не удалось прочитать данные', esc(err.message) + '<br><br>Обнови кнопку меню: бот делает это каждый вечер.');
+  });
+})();
+</script>
+</body>
+</html>
